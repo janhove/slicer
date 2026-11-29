@@ -136,7 +136,8 @@ project_and_sort <- function(M, thetas) {
 #'
 #' @return The trace of M.
 matrix_trace <- function(M) {
-  sum(diag(M))
+  idx <- seq.int(1L, length.out = nrow(M), by = nrow(M) + 1L)
+  sum(M[idx])
 }
 #' Compute a Kernel Matrix
 #'
