@@ -1,6 +1,7 @@
 #' Estimate Gaussian Process Hyperparameters
 #'
-#' The hyperparameters are estimated by minimising the model's marginal
+#' Estimates hyperparameters of a Gaussian process regression model
+#' by minimising the model's marginal
 #' negative log-likelihood using the BFGS algorithm.
 #' If you feed multiple distance matrices to this function,
 #' a sum of kernels is built, with each summand having a separate
