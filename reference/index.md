@@ -6,7 +6,7 @@
   : Pairwise Wasserstein Distances Along Projection Directions Between
   Several Empirical Distributions
 - [`fit_gpr()`](https://janhove.github.io/slicer/reference/fit_gpr.md) :
-  Gaussian Process Fitting to Test Data with Tuned Hyperparameters
+  Gaussian Process Fitting With Tuned Hyperparameters
 - [`generate_directions()`](https://janhove.github.io/slicer/reference/generate_directions.md)
   : Generate Random Projection Directions
 - [`gpr_predict()`](https://janhove.github.io/slicer/reference/gpr_predict.md)

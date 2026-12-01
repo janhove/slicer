@@ -90,8 +90,9 @@ for (i in seq_len(N_train + N_test)) {
 
 ## Distances
 
-As explained in the vignette `vignette("wasserstein-computations)`, we
-can use the function
+As explained in the vignette
+[`vignette("wasserstein-computations")`](https://janhove.github.io/slicer/articles/wasserstein-computations.md),
+we can use the function
 [`sliced_wasserstein()`](https://janhove.github.io/slicer/reference/sliced_wasserstein.md)
 to estimate pairwise sliced Wasserstein distances between all elements
 of a list of empirical distributions represented as matrices. By
