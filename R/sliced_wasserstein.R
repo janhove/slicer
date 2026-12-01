@@ -1,46 +1,45 @@
-#' Sliced Wasserstein Distance Between Two Empirical Distributions
+#' Sliced Wasserstein Distance
 #'
 #' @description
-#' Estimate the sliced Wasserstein distance between two empirical distributions
-#' represented as matrices using Monte Carlo simulation.
+#' Estimates the pairwise sliced Wasserstein distances between empirical distributions
+#' represented as matrices using Monte Carlo simulation. This is a wrapper
+#' around `compute_all_distances()`.
 #'
 #' Optionally, a matrix `thetas` can be supplied. Each row of `thetas` will
 #' be interpreted as a projection direction. These rows do not have to be
 #' unit vectors, allowing users to transform the projection directions
 #' rather than the matrices.
 #'
-#' @noRd
 #'
-#' @param x,y Matrices representing empirical distributions.
-#' @param p Order of sliced Wasserstein distance.
+#' @param distributions List of matrices representing empirical distributions.
+#' @param p Order of sliced Wasserstein distance. Defaults to 2.
 #' @param thetas Optionally, a matrix, each row of which represents
 #'    a projection direction.
 #' @param L If no `thetas` are provided, `L` random projection directions are
-#'    generated.
+#'    generated. Defaults to 50.
 #' @param seed Optional random seed.
+#' @param verbose If `TRUE`, show progress.
 #'
-#' @return Estimated sliced Wasserstein distance of order `p` between `x` and `y`.
+#' @return Matrix with estimated sliced Wasserstein distances of order `p` the distributions.
+#' @export
 #'
 #' @examples
 #' M1 <- matrix(rnorm(50), ncol = 5)
 #' M2 <- matrix(rnorm(250), ncol = 5)
-#' sliced_wasserstein(M1, M2) # random projection directions
-#' cardinal_axes <- diag(1, 5)
-#' sliced_wasserstein(M1, M2, thetas = cardinal_axes)
-#' first_two_axes <- cardinal_axes[1:2, ]
-#' sliced_wasserstein(M1, M2, thetas = first_two_axes)
-sliced_wasserstein <- function(x, y, p = 2, thetas = NULL, L = 50, seed = NULL) {
-  if (is.vector(x)) x <- matrix(x, ncol = 1)
-  if (is.vector(y)) y <- matrix(y, ncol = 1)
+#' M3 <- matrix(rcauchy(75), ncol = 5)
+#' sliced_wasserstein(list(M1, M2, M3), L = 20, verbose = FALSE)
+sliced_wasserstein <- function(distributions, p = 2, thetas = NULL, L = 50, seed = NULL,
+                               verbose = TRUE) {
+  if (length(distributions) < 2) stop("At least two input distributions are required.")
 
-  if (ncol(y) != ncol(x)) {
-    stop("x and y should have the same number of columns.")
+  d <- ncol(distributions[[1]])
+  for (distr in distributions) {
+    if (ncol(distr) != d) stop("All matrices should have the same number of columns.")
   }
-  d <- ncol(x)
 
   if (!is.null(thetas)) {
     if (ncol(thetas) != d) {
-      stop("thetas should be a matrix with the same number of columns as x, y")
+      stop("thetas should be a matrix with the same number of columns as the distributions.")
     }
     L <- nrow(thetas)
   } else {
@@ -50,14 +49,13 @@ sliced_wasserstein <- function(x, y, p = 2, thetas = NULL, L = 50, seed = NULL) 
     thetas <- generate_directions(L, d)
   }
 
-  total_cost <- 0
-  for (ell in 1:L) {
-    theta <- thetas[ell, ]
-    x_theta <- dot(theta, x)
-    y_theta <- dot(theta, y)
-    total_cost <- total_cost + nw_corner_distance(x_theta, y_theta, p = p)^p
+  all_dist <- compute_all_distances(distributions, p = p, thetas = thetas,
+                                    verbose = verbose, average = TRUE)
+  if (ncol(all_dist) == 2) {
+    all_dist <- all_dist[1, 2]
   }
-  (total_cost / L)^(1/p)
+
+  all_dist
 }
 #' Pairwise Wasserstein Distances Along Projection Directions Between Several Empirical Distributions
 #'
