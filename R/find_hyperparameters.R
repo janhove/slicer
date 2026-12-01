@@ -44,7 +44,7 @@ find_hyperparameters <- function(
     stop("There is at least one invalid kernel name.")
   }
 
-  # For later: Generalise use of gradients to other kernels
+  # todo: Generalise use of gradients to other kernels
   use_gradient <- use_gradient && all(kernels == "rbf")
 
   # Precomputations ------------------------------------------------------------
@@ -110,7 +110,6 @@ find_hyperparameters <- function(
     jacobian <- numeric(2*L + 1)
 
     for (ell in 1:L) {
-      # MDK <- M * va_vec[[ell]] * last_K_list[[ell]]
       MDK <- M * last_K_list[[ell]]
       jacobian[[ell]] <- 0.5 * sum(MDK)
       # todo: Handle squaring / not squaring better to save costs
