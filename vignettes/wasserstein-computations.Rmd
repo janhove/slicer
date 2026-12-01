@@ -51,8 +51,8 @@ $y = (y_1, \dots, y_n) \in \mathbb{R}^{n \times 1}$, respectively.
 For instance,
 
 ```{r}
-P <- c(rnorm(20, 14, 3), rnorm(8, 1, 8))
-Q <- rcauchy(14, location = 9, scale = 4)
+P <- rnorm(25)
+Q <- rcauchy(14)
 ```
 
 The **north-west corner** algorithm is used to compute exact Wasserstein
@@ -65,21 +65,21 @@ nw_corner_distance(P, Q, p = 1)
 ```
 
 This algorithm is essentially a sorting operation with some bells and whistles.
-When working with large presorted vectors, you can set the parameter value for
-`presorted` to `TRUE` for some speed-up.
+When working with large presorted vectors, 
+you can set the parameter value for `presorted` to `TRUE` for some speed-up.
 
 Typically, we will have several empirical distributions $P_1, \dots, P_N$.
 The function `compute_all_distances()` takes a list of empirical distributions
 represented as vectors (or matrices).
-If we don't specify anything to the contrary, it will assume that the input
-distributions are all univariate.
+If we don't specify anything to the contrary, 
+it will assume that the input distributions are all univariate.
 By default, Wasserstein distances of order $p = 2$ are computed.
 
 ```{r}
 P1 <- P
 P2 <- Q
-P3 <- rnorm(41)
-P4 <- 2*(rbinom(47, 1, 0.4) - 1.5)
+P3 <- rt(33, df = 2)
+P4 <- rbinom(77, 1, 0.4)
 pw_dists <- compute_all_distances(list(P1, P2, P3, P4))
 pw_dists
 ```
@@ -94,11 +94,13 @@ compute_all_distances(list(P1, P2, P3, P4), p = 1)
 While it is possible to define Wasserstein distances between
 $d$-dimensional distributions for $d \geq 2$, these distances are expensive
 to compute. Moreover, they are not Hilbertian.
+The `slicer` package does not include any functions for computing Wasserstein
+distances between multivariate distributions.
+
 However, what we can do is define a number of vectors 
 $\theta_1, \dots, \theta_L \in \mathbb{R}^d$ and 
-compute $p$-Wasserstein distances between the projections of the distributions
-onto these vectors.
-
+compute $p$-Wasserstein distances between the 
+projections of the distributions onto these vectors.
 More precisely, let $P_1, \dots, P_N$ be $d$-dimensional empirical distributions
 and let $\theta_1, \dots, \theta_L$ be projection vectors in $\mathbb{R}^d$.
 We now compute
@@ -107,9 +109,12 @@ $$\mathbf{W}_p({\theta_{\ell}}_{\#}^{\star} P_i, {\theta_{\ell}}_{\#}^{\star} P_
 for all $\ell = 1, \dots, L, 1 \leq i < j \leq N$,
 where $v_{\#}^{\star}Q$ is the pushforward (image) measure of $Q$
 under the map $x \mapsto v^{\top}x$.
+That is, for $X \sim Q$, $v_{\#}^{\star}Q$ is the distribution of
+$v^{\top}X$.
 
-Using `slicer`, we can compute these $L \cdot N(N-1)/2$ pairwise distances as follows.
-We represent each $d$-dimensional empirical distribution 
+Using `slicer`, we can compute these $L \cdot N(N-1)/2$ 
+pairwise distances as follows.
+We first represent each $d$-dimensional empirical distribution 
 
 $$P_i = \frac{1}{n_i}\sum_{k = 1}^{n_i} \delta_{x_{i, k}},$$
 with $x_{i,k} \in \mathbb{R}^d$,
@@ -197,7 +202,7 @@ The squared 2-Wasserstein distances between the projections onto each
 row of `Theta` can now be computed as follows:
 
 ```{r}
-all_dists <- compute_all_distances(distributions, Theta)
+all_dists <- compute_all_distances(distributions, Theta, verbose = FALSE)
 ```
 
 The object `all_dists` is a list with 9 elements (the number of projection directions),
@@ -231,7 +236,8 @@ By default, squared sliced Wasserstein
 distances of order $p = 2$ are output:
 
 ```{r}
-sw_dists <- compute_all_distances(distributions, Theta, average = TRUE)
+sw_dists <- compute_all_distances(distributions, Theta, average = TRUE,
+                                  verbose = FALSE)
 sw_dists
 ```
 
@@ -239,7 +245,31 @@ Of course, sliced Wasserstein distances of other orders can be computed.
 This outputs the sliced Wasserstein distances of order $p = 1$:
 
 ```{r}
-sw_dists_1 <- compute_all_distances(distributions, Theta, p = 1, average = TRUE)
+sw_dists_1 <- compute_all_distances(distributions, Theta, p = 1, 
+                                    average = TRUE, verbose = FALSE)
 sw_dists_1
+```
+
+The function `sliced_wasserstein()` is a convenient wrapper around
+`compute_all_distances()`:
+
+```{r}
+sliced_wasserstein(distributions, p = 1, verbose = FALSE)
+```
+
+The results don't match those in `sw_dists_1` exactly because a different
+set of `Theta` vectors was used; if we feed the same `Theta` to
+`sliced_wasserstein()`, the differences disappear:
+
+```{r}
+sliced_wasserstein(distributions, p = 1, verbose = FALSE, thetas = Theta)
+```
+
+By increasing `L`, the Monte Carlo error (due to the randomness in `Theta`)
+can be reduced:
+
+```{r}
+sliced_wasserstein(distributions, p = 1, verbose = FALSE, L = 2000)
+sliced_wasserstein(distributions, p = 1, verbose = FALSE, L = 2000)
 ```
 
