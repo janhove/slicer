@@ -23,3 +23,5 @@
   Power Exponential Kernel
 - [`rbf()`](https://janhove.github.io/slicer/reference/rbf.md) :
   Gaussian Radial Basis Function Kernel
+- [`sliced_wasserstein()`](https://janhove.github.io/slicer/reference/sliced_wasserstein.md)
+  : Sliced Wasserstein Distance

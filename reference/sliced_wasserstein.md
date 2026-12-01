@@ -1,7 +1,9 @@
-# Sliced Wasserstein Distance Between Two Empirical Distributions
+# Sliced Wasserstein Distance
 
-Estimate the sliced Wasserstein distance between two empirical
-distributions represented as matrices using Monte Carlo simulation.
+Estimates the pairwise sliced Wasserstein distances between empirical
+distributions represented as matrices using Monte Carlo simulation. This
+is a wrapper around
+[`compute_all_distances()`](https://janhove.github.io/slicer/reference/compute_all_distances.md).
 
 Optionally, a matrix `thetas` can be supplied. Each row of `thetas` will
 be interpreted as a projection direction. These rows do not have to be
@@ -11,18 +13,25 @@ rather than the matrices.
 ## Usage
 
 ``` r
-sliced_wasserstein(x, y, p = 2, thetas = NULL, L = 50, seed = NULL)
+sliced_wasserstein(
+  distributions,
+  p = 2,
+  thetas = NULL,
+  L = 50,
+  seed = NULL,
+  verbose = TRUE
+)
 ```
 
 ## Arguments
 
-- x, y:
+- distributions:
 
-  Matrices representing empirical distributions.
+  List of matrices representing empirical distributions.
 
 - p:
 
-  Order of sliced Wasserstein distance.
+  Order of sliced Wasserstein distance. Defaults to 2.
 
 - thetas:
 
@@ -32,27 +41,30 @@ sliced_wasserstein(x, y, p = 2, thetas = NULL, L = 50, seed = NULL)
 - L:
 
   If no `thetas` are provided, `L` random projection directions are
-  generated.
+  generated. Defaults to 50.
 
 - seed:
 
   Optional random seed.
 
+- verbose:
+
+  If `TRUE`, show progress.
+
 ## Value
 
-Estimated sliced Wasserstein distance of order `p` between `x` and `y`.
+Matrix with estimated sliced Wasserstein distances of order `p` the
+distributions.
 
 ## Examples
 
 ``` r
 M1 <- matrix(rnorm(50), ncol = 5)
 M2 <- matrix(rnorm(250), ncol = 5)
-sliced_wasserstein(M1, M2) # random projection directions
-#> [1] 0.6542383
-cardinal_axes <- diag(1, 5)
-sliced_wasserstein(M1, M2, thetas = cardinal_axes)
-#> [1] 0.6711259
-first_two_axes <- cardinal_axes[1:2, ]
-sliced_wasserstein(M1, M2, thetas = first_two_axes)
-#> [1] 0.5846788
+M3 <- matrix(rcauchy(75), ncol = 5)
+sliced_wasserstein(list(M1, M2, M3), L = 20, verbose = FALSE)
+#>           [,1]      [,2]     [,3]
+#> [1,] 0.0000000 0.6487079 4.993523
+#> [2,] 0.6487079 0.0000000 4.751587
+#> [3,] 4.9935229 4.7515869 0.000000
 ```

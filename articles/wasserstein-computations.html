@@ -104,17 +104,17 @@ and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>y</mi><mi>n</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>∈</mo><msup><mi>ℝ</mi><mrow><mi>n</mi><mo>×</mo><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">y = (y_1, \dots, y_n) \in \mathbb{R}^{n \times 1}</annotation></semantics></math>,
 respectively. For instance,</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">P</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">20</span>, <span class="fl">14</span>, <span class="fl">3</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">8</span>, <span class="fl">1</span>, <span class="fl">8</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">Q</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Cauchy.html" class="external-link">rcauchy</a></span><span class="op">(</span><span class="fl">14</span>, location <span class="op">=</span> <span class="fl">9</span>, scale <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">P</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">25</span><span class="op">)</span></span>
+<span><span class="va">Q</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Cauchy.html" class="external-link">rcauchy</a></span><span class="op">(</span><span class="fl">14</span><span class="op">)</span></span></code></pre></div>
 <p>The <strong>north-west corner</strong> algorithm is used to compute
 exact Wasserstein distances of order
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>.
 The function <code><a href="../reference/nw_corner_distance.html">nw_corner_distance()</a></code> runs it.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/nw_corner_distance.html">nw_corner_distance</a></span><span class="op">(</span><span class="va">P</span>, <span class="va">Q</span>, p <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 12.35423</span></span>
+<span><span class="co">#&gt; [1] 12.9565</span></span>
 <span><span class="fu"><a href="../reference/nw_corner_distance.html">nw_corner_distance</a></span><span class="op">(</span><span class="va">P</span>, <span class="va">Q</span>, p <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 7.530863</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 4.631694</span></span></code></pre></div>
 <p>This algorithm is essentially a sorting operation with some bells and
 whistles. When working with large presorted vectors, you can set the
 parameter value for <code>presorted</code> to <code>TRUE</code> for some
@@ -131,27 +131,27 @@ are computed.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">P1</span> <span class="op">&lt;-</span> <span class="va">P</span></span>
 <span><span class="va">P2</span> <span class="op">&lt;-</span> <span class="va">Q</span></span>
-<span><span class="va">P3</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">41</span><span class="op">)</span></span>
-<span><span class="va">P4</span> <span class="op">&lt;-</span> <span class="fl">2</span><span class="op">*</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="fl">47</span>, <span class="fl">1</span>, <span class="fl">0.4</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1.5</span><span class="op">)</span></span>
+<span><span class="va">P3</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/TDist.html" class="external-link">rt</a></span><span class="op">(</span><span class="fl">33</span>, df <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="va">P4</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="fl">77</span>, <span class="fl">1</span>, <span class="fl">0.4</span><span class="op">)</span></span>
 <span><span class="va">pw_dists</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/compute_all_distances.html">compute_all_distances</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">P1</span>, <span class="va">P2</span>, <span class="va">P3</span>, <span class="va">P4</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; No projection directions (thetas) supplied. Assuming univariate distributions.</span></span>
 <span><span class="va">pw_dists</span></span>
-<span><span class="co">#&gt;          [,1]     [,2]      [,3]      [,4]</span></span>
-<span><span class="co">#&gt; [1,]  0.00000 12.35423 12.963304 15.023061</span></span>
-<span><span class="co">#&gt; [2,] 12.35423  0.00000 19.953468 21.676767</span></span>
-<span><span class="co">#&gt; [3,] 12.96330 19.95347  0.000000  2.252589</span></span>
-<span><span class="co">#&gt; [4,] 15.02306 21.67677  2.252589  0.000000</span></span></code></pre></div>
+<span><span class="co">#&gt;            [,1]     [,2]       [,3]       [,4]</span></span>
+<span><span class="co">#&gt; [1,]  0.0000000 12.95650  0.7488466  0.6651383</span></span>
+<span><span class="co">#&gt; [2,] 12.9564978  0.00000 12.8409776 13.1296393</span></span>
+<span><span class="co">#&gt; [3,]  0.7488466 12.84098  0.0000000  1.3095995</span></span>
+<span><span class="co">#&gt; [4,]  0.6651383 13.12964  1.3095995  0.0000000</span></span></code></pre></div>
 <p>Different orders
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>)
 can be specified, too:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/compute_all_distances.html">compute_all_distances</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">P1</span>, <span class="va">P2</span>, <span class="va">P3</span>, <span class="va">P4</span><span class="op">)</span>, p <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="co">#&gt; No projection directions (thetas) supplied. Assuming univariate distributions.</span></span>
-<span><span class="co">#&gt;           [,1]      [,2]      [,3]      [,4]</span></span>
-<span><span class="co">#&gt; [1,]  0.000000  7.530863 12.059093 14.045166</span></span>
-<span><span class="co">#&gt; [2,]  7.530863  0.000000 14.134749 16.180809</span></span>
-<span><span class="co">#&gt; [3,] 12.059093 14.134749  0.000000  2.094052</span></span>
-<span><span class="co">#&gt; [4,] 14.045166 16.180809  2.094052  0.000000</span></span></code></pre></div>
+<span><span class="co">#&gt;           [,1]     [,2]      [,3]      [,4]</span></span>
+<span><span class="co">#&gt; [1,] 0.0000000 4.631694 0.6089591 0.4935667</span></span>
+<span><span class="co">#&gt; [2,] 4.6316940 0.000000 4.5050272 5.0493714</span></span>
+<span><span class="co">#&gt; [3,] 0.6089591 4.505027 0.0000000 0.9382985</span></span>
+<span><span class="co">#&gt; [4,] 0.4935667 5.049371 0.9382985 0.0000000</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="wasserstein-distances-between-projected-multivariate-distributions">Wasserstein distances between projected multivariate
@@ -162,13 +162,15 @@ distributions<a class="anchor" aria-label="anchor" href="#wasserstein-distances-
 distributions for
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>≥</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">d \geq 2</annotation></semantics></math>,
 these distances are expensive to compute. Moreover, they are not
-Hilbertian. However, what we can do is define a number of vectors
+Hilbertian. The <code>slicer</code> package does not include any
+functions for computing Wasserstein distances between multivariate
+distributions.</p>
+<p>However, what we can do is define a number of vectors
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>θ</mi><mi>L</mi></msub><mo>∈</mo><msup><mi>ℝ</mi><mi>d</mi></msup></mrow><annotation encoding="application/x-tex">\theta_1, \dots, \theta_L \in \mathbb{R}^d</annotation></semantics></math>
 and compute
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>-Wasserstein
 distances between the projections of the distributions onto these
-vectors.</p>
-<p>More precisely, let
+vectors. More precisely, let
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>P</mi><mi>N</mi></msub></mrow><annotation encoding="application/x-tex">P_1, \dots, P_N</annotation></semantics></math>
 be
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>-dimensional
@@ -185,10 +187,15 @@ where
 is the pushforward (image) measure of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math>
 under the map
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>↦</mo><msup><mi>v</mi><mi>⊤</mi></msup><mi>x</mi></mrow><annotation encoding="application/x-tex">x \mapsto v^{\top}x</annotation></semantics></math>.</p>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>↦</mo><msup><mi>v</mi><mi>⊤</mi></msup><mi>x</mi></mrow><annotation encoding="application/x-tex">x \mapsto v^{\top}x</annotation></semantics></math>.
+That is, for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>∼</mo><mi>Q</mi></mrow><annotation encoding="application/x-tex">X \sim Q</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>v</mi><mi>#</mi><mo>⋆</mo></msubsup><mi>Q</mi></mrow><annotation encoding="application/x-tex">v_{\#}^{\star}Q</annotation></semantics></math>
+is the distribution of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>v</mi><mi>⊤</mi></msup><mi>X</mi></mrow><annotation encoding="application/x-tex">v^{\top}X</annotation></semantics></math>.</p>
 <p>Using <code>slicer</code>, we can compute these
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>⋅</mo><mi>N</mi><mo stretchy="false" form="prefix">(</mo><mi>N</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">L \cdot N(N-1)/2</annotation></semantics></math>
-pairwise distances as follows. We represent each
+pairwise distances as follows. We first represent each
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>-dimensional
 empirical distribution</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mi>i</mi></msub><mo>=</mo><mfrac><mn>1</mn><msub><mi>n</mi><mi>i</mi></msub></mfrac><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><msub><mi>n</mi><mi>i</mi></msub></munderover><msub><mi>δ</mi><msub><mi>x</mi><mrow><mi>i</mi><mo>,</mo><mi>k</mi></mrow></msub></msub><mo>,</mo></mrow><annotation encoding="application/x-tex">P_i = \frac{1}{n_i}\sum_{k = 1}^{n_i} \delta_{x_{i, k}},</annotation></semantics></math>
@@ -288,10 +295,7 @@ into a matrix:</p>
 <p>The squared 2-Wasserstein distances between the projections onto each
 row of <code>Theta</code> can now be computed as follows:</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">all_dists</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/compute_all_distances.html">compute_all_distances</a></span><span class="op">(</span><span class="va">distributions</span>, <span class="va">Theta</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Projecting...</span></span>
-<span><span class="co">#&gt; Computing distances...</span></span>
-<span><span class="co">#&gt;   |                                                                              |                                                                      |   0%  |                                                                              |========                                                              |  11%  |                                                                              |================                                                      |  22%  |                                                                              |=======================                                               |  33%  |                                                                              |===============================                                       |  44%  |                                                                              |=======================================                               |  56%  |                                                                              |===============================================                       |  67%  |                                                                              |======================================================                |  78%  |                                                                              |==============================================================        |  89%  |                                                                              |======================================================================| 100%</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">all_dists</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/compute_all_distances.html">compute_all_distances</a></span><span class="op">(</span><span class="va">distributions</span>, <span class="va">Theta</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
 <p>The object <code>all_dists</code> is a list with 9 elements (the
 number of projection directions), each of which contains Wasserstein
 distances of order
@@ -299,23 +303,23 @@ distances of order
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Along fourth canonical basis vector</span></span>
 <span><span class="va">all_dists</span><span class="op">[[</span><span class="fl">4</span><span class="op">]</span><span class="op">]</span></span>
-<span><span class="co">#&gt;          [,1]     [,2]      [,3]     [,4]      [,5]     [,6]</span></span>
-<span><span class="co">#&gt; [1,] 0.000000 2.511518 2.3869818 3.511217 2.5519653 1.079536</span></span>
-<span><span class="co">#&gt; [2,] 2.511518 0.000000 4.1255069 5.956054 4.6548244 3.089585</span></span>
-<span><span class="co">#&gt; [3,] 2.386982 4.125507 0.0000000 2.837708 0.9174726 1.379150</span></span>
-<span><span class="co">#&gt; [4,] 3.511217 5.956054 2.8377080 0.000000 2.0281511 3.005094</span></span>
-<span><span class="co">#&gt; [5,] 2.551965 4.654824 0.9174726 2.028151 0.0000000 1.615499</span></span>
-<span><span class="co">#&gt; [6,] 1.079536 3.089585 1.3791504 3.005094 1.6154990 0.000000</span></span>
+<span><span class="co">#&gt;          [,1]     [,2]     [,3]      [,4]     [,5]      [,6]</span></span>
+<span><span class="co">#&gt; [1,] 0.000000 2.952689 2.083046 2.2764196 6.652555 1.8963125</span></span>
+<span><span class="co">#&gt; [2,] 2.952689 0.000000 1.577975 2.0129035 3.825847 1.4682641</span></span>
+<span><span class="co">#&gt; [3,] 2.083046 1.577975 0.000000 2.5174294 5.248374 1.8304772</span></span>
+<span><span class="co">#&gt; [4,] 2.276420 2.012904 2.517429 0.0000000 4.915259 0.9330631</span></span>
+<span><span class="co">#&gt; [5,] 6.652555 3.825847 5.248374 4.9152593 0.000000 4.8843543</span></span>
+<span><span class="co">#&gt; [6,] 1.896313 1.468264 1.830477 0.9330631 4.884354 0.0000000</span></span>
 <span></span>
 <span><span class="co"># Along theta_9</span></span>
 <span><span class="va">all_dists</span><span class="op">[[</span><span class="fl">9</span><span class="op">]</span><span class="op">]</span></span>
 <span><span class="co">#&gt;          [,1]     [,2]     [,3]     [,4]     [,5]     [,6]</span></span>
-<span><span class="co">#&gt; [1,] 0.000000 2.135175 1.975174 4.061653 2.578371 1.765189</span></span>
-<span><span class="co">#&gt; [2,] 2.135175 0.000000 2.176853 5.892668 3.707649 2.853606</span></span>
-<span><span class="co">#&gt; [3,] 1.975174 2.176853 0.000000 4.348005 1.969027 1.420678</span></span>
-<span><span class="co">#&gt; [4,] 4.061653 5.892668 4.348005 0.000000 2.737301 3.201242</span></span>
-<span><span class="co">#&gt; [5,] 2.578371 3.707649 1.969027 2.737301 0.000000 1.043625</span></span>
-<span><span class="co">#&gt; [6,] 1.765189 2.853606 1.420678 3.201242 1.043625 0.000000</span></span></code></pre></div>
+<span><span class="co">#&gt; [1,] 0.000000 1.700711 1.327930 1.578773 1.101304 1.426572</span></span>
+<span><span class="co">#&gt; [2,] 1.700711 0.000000 1.354216 2.673711 2.581817 1.449346</span></span>
+<span><span class="co">#&gt; [3,] 1.327930 1.354216 0.000000 2.793255 1.988653 2.106673</span></span>
+<span><span class="co">#&gt; [4,] 1.578773 2.673711 2.793255 0.000000 1.770249 1.518653</span></span>
+<span><span class="co">#&gt; [5,] 1.101304 2.581817 1.988653 1.770249 0.000000 2.036168</span></span>
+<span><span class="co">#&gt; [6,] 1.426572 1.449346 2.106673 1.518653 2.036168 0.000000</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="sliced-wasserstein-distances">Sliced Wasserstein distances<a class="anchor" aria-label="anchor" href="#sliced-wasserstein-distances"></a>
@@ -340,34 +344,73 @@ By default, squared sliced Wasserstein distances of order
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">p = 2</annotation></semantics></math>
 are output:</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">sw_dists</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/compute_all_distances.html">compute_all_distances</a></span><span class="op">(</span><span class="va">distributions</span>, <span class="va">Theta</span>, average <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Projecting...</span></span>
-<span><span class="co">#&gt; Computing distances...</span></span>
-<span><span class="co">#&gt;   |                                                                              |                                                                      |   0%  |                                                                              |=                                                                     |   2%  |                                                                              |===                                                                   |   4%  |                                                                              |====                                                                  |   6%  |                                                                              |======                                                                |   8%  |                                                                              |=======                                                               |  10%  |                                                                              |========                                                              |  12%  |                                                                              |==========                                                            |  14%  |                                                                              |===========                                                           |  16%  |                                                                              |=============                                                         |  18%  |                                                                              |==============                                                        |  20%  |                                                                              |===============                                                       |  22%  |                                                                              |=================                                                     |  24%  |                                                                              |==================                                                    |  26%  |                                                                              |====================                                                  |  28%  |                                                                              |=====================                                                 |  30%  |                                                                              |======================                                                |  32%  |                                                                              |========================                                              |  34%  |                                                                              |=========================                                             |  36%  |                                                                              |===========================                                           |  38%  |                                                                              |============================                                          |  40%  |                                                                              |=============================                                         |  42%  |                                                                              |===============================                                       |  44%  |                                                                              |================================                                      |  46%  |                                                                              |==================================                                    |  48%  |                                                                              |===================================                                   |  50%  |                                                                              |====================================                                  |  52%  |                                                                              |======================================                                |  54%  |                                                                              |=======================================                               |  56%  |                                                                              |=========================================                             |  58%  |                                                                              |==========================================                            |  60%  |                                                                              |===========================================                           |  62%  |                                                                              |=============================================                         |  64%  |                                                                              |==============================================                        |  66%  |                                                                              |================================================                      |  68%  |                                                                              |=================================================                     |  70%  |                                                                              |==================================================                    |  72%  |                                                                              |====================================================                  |  74%  |                                                                              |=====================================================                 |  76%  |                                                                              |=======================================================               |  78%  |                                                                              |========================================================              |  80%  |                                                                              |=========================================================             |  82%  |                                                                              |===========================================================           |  84%  |                                                                              |============================================================          |  86%  |                                                                              |==============================================================        |  88%  |                                                                              |===============================================================       |  90%  |                                                                              |================================================================      |  92%  |                                                                              |==================================================================    |  94%  |                                                                              |===================================================================   |  96%  |                                                                              |===================================================================== |  98%  |                                                                              |======================================================================| 100%</span></span>
+<code class="sourceCode R"><span><span class="va">sw_dists</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/compute_all_distances.html">compute_all_distances</a></span><span class="op">(</span><span class="va">distributions</span>, <span class="va">Theta</span>, average <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>                                  verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="va">sw_dists</span></span>
 <span><span class="co">#&gt;          [,1]     [,2]     [,3]     [,4]     [,5]     [,6]</span></span>
-<span><span class="co">#&gt; [1,] 0.000000 2.225677 2.601511 2.679255 2.085345 3.394862</span></span>
-<span><span class="co">#&gt; [2,] 2.225677 0.000000 3.108849 3.218715 2.279165 2.964327</span></span>
-<span><span class="co">#&gt; [3,] 2.601511 3.108849 0.000000 3.201459 2.690495 4.084576</span></span>
-<span><span class="co">#&gt; [4,] 2.679255 3.218715 3.201459 0.000000 2.424931 4.234922</span></span>
-<span><span class="co">#&gt; [5,] 2.085345 2.279165 2.690495 2.424931 0.000000 2.595893</span></span>
-<span><span class="co">#&gt; [6,] 3.394862 2.964327 4.084576 4.234922 2.595893 0.000000</span></span></code></pre></div>
+<span><span class="co">#&gt; [1,] 0.000000 2.313574 3.040518 3.314623 3.720747 2.332420</span></span>
+<span><span class="co">#&gt; [2,] 2.313574 0.000000 2.948313 2.936219 2.809954 2.387548</span></span>
+<span><span class="co">#&gt; [3,] 3.040518 2.948313 0.000000 2.496130 3.360621 2.157694</span></span>
+<span><span class="co">#&gt; [4,] 3.314623 2.936219 2.496130 0.000000 2.951600 2.341854</span></span>
+<span><span class="co">#&gt; [5,] 3.720747 2.809954 3.360621 2.951600 0.000000 3.200044</span></span>
+<span><span class="co">#&gt; [6,] 2.332420 2.387548 2.157694 2.341854 3.200044 0.000000</span></span></code></pre></div>
 <p>Of course, sliced Wasserstein distances of other orders can be
 computed. This outputs the sliced Wasserstein distances of order
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">p = 1</annotation></semantics></math>:</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">sw_dists_1</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/compute_all_distances.html">compute_all_distances</a></span><span class="op">(</span><span class="va">distributions</span>, <span class="va">Theta</span>, p <span class="op">=</span> <span class="fl">1</span>, average <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Projecting...</span></span>
-<span><span class="co">#&gt; Computing distances...</span></span>
-<span><span class="co">#&gt;   |                                                                              |                                                                      |   0%  |                                                                              |=                                                                     |   2%  |                                                                              |===                                                                   |   4%  |                                                                              |====                                                                  |   6%  |                                                                              |======                                                                |   8%  |                                                                              |=======                                                               |  10%  |                                                                              |========                                                              |  12%  |                                                                              |==========                                                            |  14%  |                                                                              |===========                                                           |  16%  |                                                                              |=============                                                         |  18%  |                                                                              |==============                                                        |  20%  |                                                                              |===============                                                       |  22%  |                                                                              |=================                                                     |  24%  |                                                                              |==================                                                    |  26%  |                                                                              |====================                                                  |  28%  |                                                                              |=====================                                                 |  30%  |                                                                              |======================                                                |  32%  |                                                                              |========================                                              |  34%  |                                                                              |=========================                                             |  36%  |                                                                              |===========================                                           |  38%  |                                                                              |============================                                          |  40%  |                                                                              |=============================                                         |  42%  |                                                                              |===============================                                       |  44%  |                                                                              |================================                                      |  46%  |                                                                              |==================================                                    |  48%  |                                                                              |===================================                                   |  50%  |                                                                              |====================================                                  |  52%  |                                                                              |======================================                                |  54%  |                                                                              |=======================================                               |  56%  |                                                                              |=========================================                             |  58%  |                                                                              |==========================================                            |  60%  |                                                                              |===========================================                           |  62%  |                                                                              |=============================================                         |  64%  |                                                                              |==============================================                        |  66%  |                                                                              |================================================                      |  68%  |                                                                              |=================================================                     |  70%  |                                                                              |==================================================                    |  72%  |                                                                              |====================================================                  |  74%  |                                                                              |=====================================================                 |  76%  |                                                                              |=======================================================               |  78%  |                                                                              |========================================================              |  80%  |                                                                              |=========================================================             |  82%  |                                                                              |===========================================================           |  84%  |                                                                              |============================================================          |  86%  |                                                                              |==============================================================        |  88%  |                                                                              |===============================================================       |  90%  |                                                                              |================================================================      |  92%  |                                                                              |==================================================================    |  94%  |                                                                              |===================================================================   |  96%  |                                                                              |===================================================================== |  98%  |                                                                              |======================================================================| 100%</span></span>
+<code class="sourceCode R"><span><span class="va">sw_dists_1</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/compute_all_distances.html">compute_all_distances</a></span><span class="op">(</span><span class="va">distributions</span>, <span class="va">Theta</span>, p <span class="op">=</span> <span class="fl">1</span>, </span>
+<span>                                    average <span class="op">=</span> <span class="cn">TRUE</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="va">sw_dists_1</span></span>
 <span><span class="co">#&gt;          [,1]     [,2]     [,3]     [,4]     [,5]     [,6]</span></span>
-<span><span class="co">#&gt; [1,] 0.000000 1.845777 2.059437 2.154981 1.692770 2.736052</span></span>
-<span><span class="co">#&gt; [2,] 1.845777 0.000000 2.523656 2.570453 1.860875 2.516199</span></span>
-<span><span class="co">#&gt; [3,] 2.059437 2.523656 0.000000 2.645451 2.270762 3.513010</span></span>
-<span><span class="co">#&gt; [4,] 2.154981 2.570453 2.645451 0.000000 1.881794 3.427599</span></span>
-<span><span class="co">#&gt; [5,] 1.692770 1.860875 2.270762 1.881794 0.000000 2.068663</span></span>
-<span><span class="co">#&gt; [6,] 2.736052 2.516199 3.513010 3.427599 2.068663 0.000000</span></span></code></pre></div>
+<span><span class="co">#&gt; [1,] 0.000000 1.880820 2.467932 2.604680 3.054911 1.972036</span></span>
+<span><span class="co">#&gt; [2,] 1.880820 0.000000 2.433770 2.368508 2.176191 1.993633</span></span>
+<span><span class="co">#&gt; [3,] 2.467932 2.433770 0.000000 1.929907 2.670532 1.713286</span></span>
+<span><span class="co">#&gt; [4,] 2.604680 2.368508 1.929907 0.000000 2.389608 1.841168</span></span>
+<span><span class="co">#&gt; [5,] 3.054911 2.176191 2.670532 2.389608 0.000000 2.671466</span></span>
+<span><span class="co">#&gt; [6,] 1.972036 1.993633 1.713286 1.841168 2.671466 0.000000</span></span></code></pre></div>
+<p>The function <code><a href="../reference/sliced_wasserstein.html">sliced_wasserstein()</a></code> is a convenient
+wrapper around <code><a href="../reference/compute_all_distances.html">compute_all_distances()</a></code>:</p>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/sliced_wasserstein.html">sliced_wasserstein</a></span><span class="op">(</span><span class="va">distributions</span>, p <span class="op">=</span> <span class="fl">1</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="co">#&gt;          [,1]     [,2]     [,3]     [,4]     [,5]     [,6]</span></span>
+<span><span class="co">#&gt; [1,] 0.000000 1.798971 2.295812 2.347730 2.854404 1.802319</span></span>
+<span><span class="co">#&gt; [2,] 1.798971 0.000000 2.277688 2.161953 2.256553 1.729196</span></span>
+<span><span class="co">#&gt; [3,] 2.295812 2.277688 0.000000 1.910960 2.928078 1.841535</span></span>
+<span><span class="co">#&gt; [4,] 2.347730 2.161953 1.910960 0.000000 2.366832 1.774386</span></span>
+<span><span class="co">#&gt; [5,] 2.854404 2.256553 2.928078 2.366832 0.000000 2.490842</span></span>
+<span><span class="co">#&gt; [6,] 1.802319 1.729196 1.841535 1.774386 2.490842 0.000000</span></span></code></pre></div>
+<p>The results don’t match those in <code>sw_dists_1</code> exactly
+because a different set of <code>Theta</code> vectors was used; if we
+feed the same <code>Theta</code> to <code><a href="../reference/sliced_wasserstein.html">sliced_wasserstein()</a></code>,
+the differences disappear:</p>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/sliced_wasserstein.html">sliced_wasserstein</a></span><span class="op">(</span><span class="va">distributions</span>, p <span class="op">=</span> <span class="fl">1</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span>, thetas <span class="op">=</span> <span class="va">Theta</span><span class="op">)</span></span>
+<span><span class="co">#&gt;          [,1]     [,2]     [,3]     [,4]     [,5]     [,6]</span></span>
+<span><span class="co">#&gt; [1,] 0.000000 1.880820 2.467932 2.604680 3.054911 1.972036</span></span>
+<span><span class="co">#&gt; [2,] 1.880820 0.000000 2.433770 2.368508 2.176191 1.993633</span></span>
+<span><span class="co">#&gt; [3,] 2.467932 2.433770 0.000000 1.929907 2.670532 1.713286</span></span>
+<span><span class="co">#&gt; [4,] 2.604680 2.368508 1.929907 0.000000 2.389608 1.841168</span></span>
+<span><span class="co">#&gt; [5,] 3.054911 2.176191 2.670532 2.389608 0.000000 2.671466</span></span>
+<span><span class="co">#&gt; [6,] 1.972036 1.993633 1.713286 1.841168 2.671466 0.000000</span></span></code></pre></div>
+<p>By increasing <code>L</code>, the Monte Carlo error (due to the
+randomness in <code>Theta</code>) can be reduced:</p>
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/sliced_wasserstein.html">sliced_wasserstein</a></span><span class="op">(</span><span class="va">distributions</span>, p <span class="op">=</span> <span class="fl">1</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span>, L <span class="op">=</span> <span class="fl">2000</span><span class="op">)</span></span>
+<span><span class="co">#&gt;          [,1]     [,2]     [,3]     [,4]     [,5]     [,6]</span></span>
+<span><span class="co">#&gt; [1,] 0.000000 1.923555 2.545547 2.657816 3.272265 1.880376</span></span>
+<span><span class="co">#&gt; [2,] 1.923555 0.000000 2.714307 2.427760 2.472354 1.905772</span></span>
+<span><span class="co">#&gt; [3,] 2.545547 2.714307 0.000000 1.845576 2.857278 1.850214</span></span>
+<span><span class="co">#&gt; [4,] 2.657816 2.427760 1.845576 0.000000 2.319275 1.843193</span></span>
+<span><span class="co">#&gt; [5,] 3.272265 2.472354 2.857278 2.319275 0.000000 2.611422</span></span>
+<span><span class="co">#&gt; [6,] 1.880376 1.905772 1.850214 1.843193 2.611422 0.000000</span></span>
+<span><span class="fu"><a href="../reference/sliced_wasserstein.html">sliced_wasserstein</a></span><span class="op">(</span><span class="va">distributions</span>, p <span class="op">=</span> <span class="fl">1</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span>, L <span class="op">=</span> <span class="fl">2000</span><span class="op">)</span></span>
+<span><span class="co">#&gt;          [,1]     [,2]     [,3]     [,4]     [,5]     [,6]</span></span>
+<span><span class="co">#&gt; [1,] 0.000000 1.919916 2.517934 2.595159 3.173325 1.811032</span></span>
+<span><span class="co">#&gt; [2,] 1.919916 0.000000 2.768089 2.385139 2.382914 1.921390</span></span>
+<span><span class="co">#&gt; [3,] 2.517934 2.768089 0.000000 1.836174 2.851059 1.880159</span></span>
+<span><span class="co">#&gt; [4,] 2.595159 2.385139 1.836174 0.000000 2.297967 1.839276</span></span>
+<span><span class="co">#&gt; [5,] 3.173325 2.382914 2.851059 2.297967 0.000000 2.583492</span></span>
+<span><span class="co">#&gt; [6,] 1.811032 1.921390 1.880159 1.839276 2.583492 0.000000</span></span></code></pre></div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>
