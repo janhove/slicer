@@ -96,7 +96,7 @@ for (i in seq_len(N_train + N_test)) {
 ```
 
 ## Distances
-As explained in the vignette `vignette("wasserstein-computations)`,
+As explained in the vignette `vignette("wasserstein-computations")`,
 we can use the function `sliced_wasserstein()` to estimate pairwise
 sliced Wasserstein distances between all elements of a list of empirical
 distributions represented as matrices. By default, sliced Wasserstein
