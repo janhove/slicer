@@ -2,7 +2,7 @@
 % Please edit documentation in R/gaussian_processes.R
 \name{fit_gpr}
 \alias{fit_gpr}
-\title{Gaussian Process Fitting to Test Data with Tuned Hyperparameters}
+\title{Gaussian Process Fitting With Tuned Hyperparameters}
 \usage{
 fit_gpr(
   D,
@@ -59,38 +59,14 @@ their variance, the root mean squared error
 and the three tuned hyperparameter values.
 }
 \description{
-This function generates predictions using a Gaussian process model
-with one or several Gaussian RBF kernels. The hyperparameters are tuned using the
-training data by minimising the model's negative marginal log-likelihood.
+Fits a Gaussian process regression model on the basis of pairwise distances.
+Gaussian radial basis function, power exponential, and Matérn covariance functions
+are available for kernel construction.
+Model parameters (length-scale, kernel variance, noise variance) are tuned
+by minimising the model's negative marginal log-likelihood on the training
+data.
 }
 \examples{
-# Multiple kernels
-N1 <- 25
-N2 <- 10
-x_train1 <- runif(N1, -pi, pi)
-x_train2 <- runif(N1, 0, 1)
-x_test1  <- runif(N2, -pi, pi)
-x_test2  <- runif(N2, 0, 1)
-y_train <- x_train2 * plogis(x_train1) * cos(x_train1)
-y_test <- x_test2 * plogis(x_test1) * cos(x_test1)
-D1 <- outer(c(x_train1, x_test1), c(x_train1, x_test1), "-") |> abs()
-D2 <- outer(c(x_train2, x_test2), c(x_train2, x_test2), "-") |> abs()
-
-# Single core
-fit <- fit_gpr(list(D1, D2), seq_len(N1), N1 + seq_len(N2),
-  y_train, y_test, runs = 5L)
-plot(y_test, fit$test_predictions)
-abline(a = 0, b = 1, lty = 1)
-segments(x0 = y_test,
-  y0 = fit$test_predictions - 2 * sqrt(diag(fit$test_variance)),
-  y1 = fit$test_predictions + 2 * sqrt(diag(fit$test_variance)), lty = 2)
-fit
-
-# Multiple cores
-fit <- fit_gpr(list(D1, D2), seq_len(N1), N1 + seq_len(N2),
- y_train, y_test, runs = 6L, cores = 2L)
-fit
-
 # Single kernel
 N1 <- 40
 N2 <- 10
@@ -113,4 +89,31 @@ segments(x0 = x_test,
   y1 = fit$test_predictions + 2 * sqrt(diag(fit$test_variance)))
 fit
 fit$RMSE
+
+# Multiple kernels
+N1 <- 25
+N2 <- 10
+x_train1 <- runif(N1, -pi, pi)
+x_train2 <- runif(N1, 0, 1)
+x_test1  <- runif(N2, -pi, pi)
+x_test2  <- runif(N2, 0, 1)
+y_train <- dnorm(x_train2) + plogis(x_train1) * cos(x_train1)
+y_test <- dnorm(x_test2) + plogis(x_test1) * cos(x_test1)
+D1 <- outer(c(x_train1, x_test1), c(x_train1, x_test1), "-") |> abs()
+D2 <- outer(c(x_train2, x_test2), c(x_train2, x_test2), "-") |> abs()
+
+# Single core
+fit <- fit_gpr(list(D1, D2), seq_len(N1), N1 + seq_len(N2),
+  y_train, y_test, runs = 5L)
+plot(y_test, fit$test_predictions)
+abline(a = 0, b = 1, lty = 1)
+segments(x0 = y_test,
+  y0 = fit$test_predictions - 2 * sqrt(diag(fit$test_variance)),
+  y1 = fit$test_predictions + 2 * sqrt(diag(fit$test_variance)), lty = 2)
+fit
+
+# Multiple cores
+fit <- fit_gpr(list(D1, D2), seq_len(N1), N1 + seq_len(N2),
+ y_train, y_test, runs = 6L, cores = 2L)
+fit
 }

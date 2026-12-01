@@ -27,7 +27,7 @@ The p-Wasserstein distance between \code{x} and \code{y}.
 }
 \description{
 Applies the north-west corner algorithm to obtain the p-Wasserstein distance
-between two one-dimensional empirical distributions.
+between two one-dimensional empirical distributions represented as vectors.
 }
 \examples{
 x <- rnorm(10)
