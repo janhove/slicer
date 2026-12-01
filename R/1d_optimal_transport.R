@@ -1,7 +1,7 @@
 #' One-Dimensional Wasserstein Distance Using North-West Corner Algorithm
 #'
 #' Applies the north-west corner algorithm to obtain the p-Wasserstein distance
-#' between two one-dimensional empirical distributions.
+#' between two one-dimensional empirical distributions represented as vectors.
 #'
 #' @param x,y Vectors representing one-dimensional empirical distributions.
 #' @param presorted Set to `TRUE` if both `x` and `y` are sorted to obtain a
