@@ -78,7 +78,7 @@ D2 <- outer(c(x_train2, x_test2), c(x_train2, x_test2), "-") |> abs()
 
 # Single core
 fit <- fit_gpr(list(D1, D2), seq_len(N1), N1 + seq_len(N2),
-  y_train, y_test, runs = 50)
+  y_train, y_test, runs = 5L)
 plot(y_test, fit$test_predictions)
 abline(a = 0, b = 1, lty = 1)
 segments(x0 = y_test,
@@ -88,7 +88,7 @@ fit
 
 # Multiple cores
 fit <- fit_gpr(list(D1, D2), seq_len(N1), N1 + seq_len(N2),
- y_train, y_test, runs = 50, cores = 2L)
+ y_train, y_test, runs = 6L, cores = 2L)
 fit
 
 # Single kernel
@@ -99,7 +99,7 @@ x_test  <- runif(N2, -pi, pi)
 y_train <- x_train * plogis(x_train) * cos(x_train) + rnorm(N1, sd = 0.5)
 y_test <- x_test * plogis(x_test) * cos(x_test)
 D <- outer(c(x_train, x_test), c(x_train, x_test), "-") |> abs()
-fit <- fit_gpr(D, seq_len(N1), N1 + seq_len(N2), y_train, y_test, runs = 50L)
+fit <- fit_gpr(D, seq_len(N1), N1 + seq_len(N2), y_train, y_test, runs = 5L)
 curve(x * plogis(x) * cos(x), -pi, pi,
   ylim = range(
     c(y_train, fit$test_predictions + 2 * sqrt(diag(fit$test_variance)),
