@@ -235,7 +235,8 @@ row of `Theta` can now be computed as follows:
 
 ``` r
 
-all_dists <- compute_all_distances(distributions, Theta, verbose = FALSE)
+all_dists <- compute_all_distances(distributions, 
+                                   thetas = Theta, verbose = FALSE)
 ```
 
 The object `all_dists` is a list with 9 elements (the number of
@@ -293,7 +294,9 @@ output:
 
 ``` r
 
-sw_dists <- compute_all_distances(distributions, Theta, average = TRUE,
+sw_dists <- compute_all_distances(distributions, 
+                                  thetas = Theta, 
+                                  average = TRUE,
                                   verbose = FALSE)
 sw_dists
 #>          [,1]     [,2]     [,3]     [,4]     [,5]     [,6]
@@ -310,7 +313,8 @@ This outputs the sliced Wasserstein distances of order $`p = 1`$:
 
 ``` r
 
-sw_dists_1 <- compute_all_distances(distributions, Theta, p = 1, 
+sw_dists_1 <- compute_all_distances(distributions, 
+                                    thetas = Theta, p = 1, 
                                     average = TRUE, verbose = FALSE)
 sw_dists_1
 #>          [,1]     [,2]     [,3]     [,4]     [,5]     [,6]
@@ -339,26 +343,11 @@ sliced_wasserstein(distributions, p = 1, verbose = FALSE)
 #> [6,] 1.802319 1.729196 1.841535 1.774386 2.490842 0.000000
 ```
 
-The results don’t match those in `sw_dists_1` exactly because a
-different set of `Theta` vectors was used; if we feed the same `Theta`
-to
-[`sliced_wasserstein()`](https://janhove.github.io/slicer/reference/sliced_wasserstein.md),
-the differences disappear:
-
-``` r
-
-sliced_wasserstein(distributions, p = 1, verbose = FALSE, thetas = Theta)
-#>          [,1]     [,2]     [,3]     [,4]     [,5]     [,6]
-#> [1,] 0.000000 1.880820 2.467932 2.604680 3.054911 1.972036
-#> [2,] 1.880820 0.000000 2.433770 2.368508 2.176191 1.993633
-#> [3,] 2.467932 2.433770 0.000000 1.929907 2.670532 1.713286
-#> [4,] 2.604680 2.368508 1.929907 0.000000 2.389608 1.841168
-#> [5,] 3.054911 2.176191 2.670532 2.389608 0.000000 2.671466
-#> [6,] 1.972036 1.993633 1.713286 1.841168 2.671466 0.000000
-```
-
-By increasing `L`, the Monte Carlo error (due to the randomness in
-`Theta`) can be reduced:
+The results don’t match those in `sw_dists_1` exactly because
+[`sliced_wasserstein()`](https://janhove.github.io/slicer/reference/sliced_wasserstein.md)
+generates a new set of $`\theta_1, \dots, \theta_L`$ projection vectors.
+By increasing `L`, the Monte Carlo error (due to the randomness in these
+projection vectors) can be reduced:
 
 ``` r
 
@@ -378,4 +367,39 @@ sliced_wasserstein(distributions, p = 1, verbose = FALSE, L = 2000)
 #> [4,] 2.595159 2.385139 1.836174 0.000000 2.297967 1.839276
 #> [5,] 3.173325 2.382914 2.851059 2.297967 0.000000 2.583492
 #> [6,] 1.811032 1.921390 1.880159 1.839276 2.583492 0.000000
+```
+
+## Sliced Wasserstein distances between affinely transformed distributions
+
+Sliced Wasserstein distances are scale-sensitive: if you know the sliced
+Wasserstein distances between distributions of heights and weights
+expressed in feet and pounds, there’s no way to convert these to sliced
+Wasserstein distances between the same distributions, but with the
+variables expressed in metres and kilograms. Standardising the
+distributions in some way may therefore be a good idea. **Scaling** or
+**whitening** the distributions may therefore be a good idea.
+
+If the parameter `trafo` is specified, a common scaling or whitening
+transformation is applied to all distributions. To this end, a pooled
+covariance matrix for the `distributions` (save for those indexed by
+`test_idx`) is constructed. If `equal_weighting == TRUE` (default), this
+pooled covariance matrix is the average of the covariance matrices of
+the individual distributions; otherwise, all matrices in `distributions`
+are concatenated, and the covariance matrix of this combined
+distribution is used.
+
+If `trafo == "scale"`, this pooled covariance matrix is used to
+construct a scaling matrix that is used to transform each distribution.
+
+If
+`trafo %in% c("whiten", "Cholesky", "ZCA", "ZCA-cor", "PCA", "PCA-cor")`,
+the pooled covariance matrix is used to construct a whitening matrix
+using the method specified. For sliced Wasserstein distances, the
+whitening method itself doesn’t matter; when `"whiten"` is specified,
+`"Cholesky"` whitening is used.
+
+``` r
+
+sw_scaled <- sliced_wasserstein(distributions, p = 2, trafo = "scale", verbose = FALSE)
+sw_whiten <- sliced_wasserstein(distributions, p = 2, trafo = "whiten", verbose = FALSE)
 ```

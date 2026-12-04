@@ -68,10 +68,12 @@ sliced Wasserstein distances.</p>
 <span>  <span class="va">distributions</span>,</span>
 <span>  thetas <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  A <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  trafo <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"none"</span>, <span class="st">"scale"</span>, <span class="st">"whiten"</span>, <span class="st">"Cholesky"</span>, <span class="st">"ZCA"</span>, <span class="st">"ZCA-cor"</span>, <span class="st">"PCA"</span>, <span class="st">"PCA-cor"</span><span class="op">)</span>,</span>
 <span>  p <span class="op">=</span> <span class="fl">2</span>,</span>
 <span>  verbose <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  average <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  test_idx <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  test_idx <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  equal_weighting <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -89,6 +91,11 @@ sliced Wasserstein distances.</p>
 
 <dt id="arg-a">A<a class="anchor" aria-label="anchor" href="#arg-a"></a></dt>
 <dd><p>Optionally, a matrix used to transform each projection direction.</p></dd>
+
+
+<dt id="arg-trafo">trafo<a class="anchor" aria-label="anchor" href="#arg-trafo"></a></dt>
+<dd><p>Transformation to be applied to all distributions.
+Defaults to <code>"none"</code>. Ignored if <code>A</code> is supplied. See details.</p></dd>
 
 
 <dt id="arg-p">p<a class="anchor" aria-label="anchor" href="#arg-p"></a></dt>
@@ -110,6 +117,14 @@ See details below.</p></dd>
 distance computations between distribution pairs whose indices both occur
 in this vector.</p></dd>
 
+
+<dt id="arg-equal-weighting">equal_weighting<a class="anchor" aria-label="anchor" href="#arg-equal-weighting"></a></dt>
+<dd><p>Only relevant if <code>trafo</code> is specified.
+If <code>TRUE</code> (default), the pooled covariance matrix is the mean of
+covariance matrices of the individual distributions. If <code>FALSE</code>, the
+matrices representing the distributions are concatenated
+and the covariance matrix of this combined matrix is used.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -126,6 +141,37 @@ raised to the p-th power.</p>
 
 <p>When using <code>average = TRUE</code>, the distances are raised to the p-th power,
 averaged for each distribution pair, and then the p-th root is computed.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="transformations">Transformations<a class="anchor" aria-label="anchor" href="#transformations"></a></h2>
+
+
+
+<p>Sliced Wasserstein distances are scale-sensitive: if you know the
+sliced Wasserstein distances between distributions of heights and
+weights expressed in feet and pounds, there's no way to convert
+these to sliced Wasserstein distances between the same distributions,
+but with the variables expressed in metres and kilograms.
+Standardising the distributions in some way may therefore be a good idea.
+<strong>Scaling</strong> or <strong>whitening</strong> the distributions may therefore be a good idea.</p>
+<p>If the parameter <code>trafo</code> is specified, a common scaling or
+whitening transformation is applied to all distributions.
+To this end, a pooled covariance matrix for the <code>distributions</code> (save for those
+indexed by <code>test_idx</code>) is constructed. If <code>equal_weighting == TRUE</code> (default),
+this pooled covariance matrix is the average of the covariance matrices
+of the individual distributions; otherwise, all matrices in <code>distributions</code>
+are concatenated, and the covariance matrix of this combined distribution
+is used.</p>
+<p>If <code>trafo == "scale"</code>, this pooled covariance matrix is used to construct
+a scaling matrix that is used to transform each distribution.</p>
+<p>If <code>trafo %in% c("whiten", "Cholesky", "ZCA", "ZCA-cor", "PCA", "PCA-cor")</code>,
+the pooled covariance matrix is used to construct a whitening matrix using
+the method specified.
+For sliced Wasserstein distances, the whitening method itself doesn't matter;
+when <code>"whiten"</code> is specified, <code>"Cholesky"</code> whitening is used.</p>
+<p>Under the hood, it is not the distributions that are transformed
+but rather the projection directions. In typical use cases, this is
+a bit more efficient.</p>
     </div>
 
     <div class="section level2">
@@ -169,6 +215,27 @@ averaged for each distribution pair, and then the p-th root is computed.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1,] 0.0000000 1.904303 0.9474332</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [2,] 1.9043034 0.000000 1.7759130</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [3,] 0.9474332 1.775913 0.0000000</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Use Cholesky whitening</span></span></span>
+<span class="r-in"><span><span class="va">cholesky_was</span> <span class="op">&lt;-</span> <span class="fu">compute_all_distances</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">M1</span>, <span class="va">M2</span>, <span class="va">M3</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">5</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  trafo <span class="op">=</span> <span class="st">"Cholesky"</span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Computing transformation matrix...</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Transforming...</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Projecting...</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Computing distances...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 
+  |                                                                            
+  |                                                                      |   0%
+  |                                                                            
+  |==============                                                        |  20%
+  |                                                                            
+  |============================                                          |  40%
+  |                                                                            
+  |==========================================                            |  60%
+  |                                                                            
+  |========================================================              |  80%
+  |                                                                            
+  |======================================================================| 100%</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

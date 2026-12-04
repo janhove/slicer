@@ -16,10 +16,12 @@ compute_all_distances(
   distributions,
   thetas = NULL,
   A = NULL,
+  trafo = c("none", "scale", "whiten", "Cholesky", "ZCA", "ZCA-cor", "PCA", "PCA-cor"),
   p = 2,
   verbose = TRUE,
   average = FALSE,
-  test_idx = NULL
+  test_idx = NULL,
+  equal_weighting = TRUE
 )
 ```
 
@@ -36,6 +38,11 @@ compute_all_distances(
 - A:
 
   Optionally, a matrix used to transform each projection direction.
+
+- trafo:
+
+  Transformation to be applied to all distributions. Defaults to
+  `"none"`. Ignored if `A` is supplied. See details.
 
 - p:
 
@@ -57,6 +64,14 @@ compute_all_distances(
   computations between distribution pairs whose indices both occur in
   this vector.
 
+- equal_weighting:
+
+  Only relevant if `trafo` is specified. If `TRUE` (default), the pooled
+  covariance matrix is the mean of covariance matrices of the individual
+  distributions. If `FALSE`, the matrices representing the distributions
+  are concatenated and the covariance matrix of this combined matrix is
+  used.
+
 ## Value
 
 If `keep_projections = TRUE`, a list of matrices containing
@@ -68,6 +83,39 @@ p-Wasserstein distances raised to the p-th power.
 
 When using `average = TRUE`, the distances are raised to the p-th power,
 averaged for each distribution pair, and then the p-th root is computed.
+
+## Transformations
+
+Sliced Wasserstein distances are scale-sensitive: if you know the sliced
+Wasserstein distances between distributions of heights and weights
+expressed in feet and pounds, there's no way to convert these to sliced
+Wasserstein distances between the same distributions, but with the
+variables expressed in metres and kilograms. Standardising the
+distributions in some way may therefore be a good idea. **Scaling** or
+**whitening** the distributions may therefore be a good idea.
+
+If the parameter `trafo` is specified, a common scaling or whitening
+transformation is applied to all distributions. To this end, a pooled
+covariance matrix for the `distributions` (save for those indexed by
+`test_idx`) is constructed. If `equal_weighting == TRUE` (default), this
+pooled covariance matrix is the average of the covariance matrices of
+the individual distributions; otherwise, all matrices in `distributions`
+are concatenated, and the covariance matrix of this combined
+distribution is used.
+
+If `trafo == "scale"`, this pooled covariance matrix is used to
+construct a scaling matrix that is used to transform each distribution.
+
+If
+`trafo %in% c("whiten", "Cholesky", "ZCA", "ZCA-cor", "PCA", "PCA-cor")`,
+the pooled covariance matrix is used to construct a whitening matrix
+using the method specified. For sliced Wasserstein distances, the
+whitening method itself doesn't matter; when `"whiten"` is specified,
+`"Cholesky"` whitening is used.
+
+Under the hood, it is not the distributions that are transformed but
+rather the projection directions. In typical use cases, this is a bit
+more efficient.
 
 ## Examples
 
@@ -111,4 +159,25 @@ shear_wass[[3]]
 #> [1,] 0.0000000 1.904303 0.9474332
 #> [2,] 1.9043034 0.000000 1.7759130
 #> [3,] 0.9474332 1.775913 0.0000000
+
+# Use Cholesky whitening
+cholesky_was <- compute_all_distances(list(M1, M2, M3), diag(1, 5),
+  trafo = "Cholesky")
+#> Computing transformation matrix...
+#> Transforming...
+#> Projecting...
+#> Computing distances...
+#> 
+  |                                                                            
+  |                                                                      |   0%
+  |                                                                            
+  |==============                                                        |  20%
+  |                                                                            
+  |============================                                          |  40%
+  |                                                                            
+  |==========================================                            |  60%
+  |                                                                            
+  |========================================================              |  80%
+  |                                                                            
+  |======================================================================| 100%
 ```

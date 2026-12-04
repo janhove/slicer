@@ -295,7 +295,8 @@ into a matrix:</p>
 <p>The squared 2-Wasserstein distances between the projections onto each
 row of <code>Theta</code> can now be computed as follows:</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">all_dists</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/compute_all_distances.html">compute_all_distances</a></span><span class="op">(</span><span class="va">distributions</span>, <span class="va">Theta</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">all_dists</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/compute_all_distances.html">compute_all_distances</a></span><span class="op">(</span><span class="va">distributions</span>, </span>
+<span>                                   thetas <span class="op">=</span> <span class="va">Theta</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
 <p>The object <code>all_dists</code> is a list with 9 elements (the
 number of projection directions), each of which contains Wasserstein
 distances of order
@@ -344,7 +345,9 @@ By default, squared sliced Wasserstein distances of order
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">p = 2</annotation></semantics></math>
 are output:</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">sw_dists</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/compute_all_distances.html">compute_all_distances</a></span><span class="op">(</span><span class="va">distributions</span>, <span class="va">Theta</span>, average <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<code class="sourceCode R"><span><span class="va">sw_dists</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/compute_all_distances.html">compute_all_distances</a></span><span class="op">(</span><span class="va">distributions</span>, </span>
+<span>                                  thetas <span class="op">=</span> <span class="va">Theta</span>, </span>
+<span>                                  average <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>                                  verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="va">sw_dists</span></span>
 <span><span class="co">#&gt;          [,1]     [,2]     [,3]     [,4]     [,5]     [,6]</span></span>
@@ -358,7 +361,8 @@ are output:</p>
 computed. This outputs the sliced Wasserstein distances of order
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">p = 1</annotation></semantics></math>:</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">sw_dists_1</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/compute_all_distances.html">compute_all_distances</a></span><span class="op">(</span><span class="va">distributions</span>, <span class="va">Theta</span>, p <span class="op">=</span> <span class="fl">1</span>, </span>
+<code class="sourceCode R"><span><span class="va">sw_dists_1</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/compute_all_distances.html">compute_all_distances</a></span><span class="op">(</span><span class="va">distributions</span>, </span>
+<span>                                    thetas <span class="op">=</span> <span class="va">Theta</span>, p <span class="op">=</span> <span class="fl">1</span>, </span>
 <span>                                    average <span class="op">=</span> <span class="cn">TRUE</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="va">sw_dists_1</span></span>
 <span><span class="co">#&gt;          [,1]     [,2]     [,3]     [,4]     [,5]     [,6]</span></span>
@@ -380,21 +384,11 @@ wrapper around <code><a href="../reference/compute_all_distances.html">compute_a
 <span><span class="co">#&gt; [5,] 2.854404 2.256553 2.928078 2.366832 0.000000 2.490842</span></span>
 <span><span class="co">#&gt; [6,] 1.802319 1.729196 1.841535 1.774386 2.490842 0.000000</span></span></code></pre></div>
 <p>The results don’t match those in <code>sw_dists_1</code> exactly
-because a different set of <code>Theta</code> vectors was used; if we
-feed the same <code>Theta</code> to <code><a href="../reference/sliced_wasserstein.html">sliced_wasserstein()</a></code>,
-the differences disappear:</p>
+because <code><a href="../reference/sliced_wasserstein.html">sliced_wasserstein()</a></code> generates a new set of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>θ</mi><mi>L</mi></msub></mrow><annotation encoding="application/x-tex">\theta_1, \dots, \theta_L</annotation></semantics></math>
+projection vectors. By increasing <code>L</code>, the Monte Carlo error
+(due to the randomness in these projection vectors) can be reduced:</p>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/sliced_wasserstein.html">sliced_wasserstein</a></span><span class="op">(</span><span class="va">distributions</span>, p <span class="op">=</span> <span class="fl">1</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span>, thetas <span class="op">=</span> <span class="va">Theta</span><span class="op">)</span></span>
-<span><span class="co">#&gt;          [,1]     [,2]     [,3]     [,4]     [,5]     [,6]</span></span>
-<span><span class="co">#&gt; [1,] 0.000000 1.880820 2.467932 2.604680 3.054911 1.972036</span></span>
-<span><span class="co">#&gt; [2,] 1.880820 0.000000 2.433770 2.368508 2.176191 1.993633</span></span>
-<span><span class="co">#&gt; [3,] 2.467932 2.433770 0.000000 1.929907 2.670532 1.713286</span></span>
-<span><span class="co">#&gt; [4,] 2.604680 2.368508 1.929907 0.000000 2.389608 1.841168</span></span>
-<span><span class="co">#&gt; [5,] 3.054911 2.176191 2.670532 2.389608 0.000000 2.671466</span></span>
-<span><span class="co">#&gt; [6,] 1.972036 1.993633 1.713286 1.841168 2.671466 0.000000</span></span></code></pre></div>
-<p>By increasing <code>L</code>, the Monte Carlo error (due to the
-randomness in <code>Theta</code>) can be reduced:</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/sliced_wasserstein.html">sliced_wasserstein</a></span><span class="op">(</span><span class="va">distributions</span>, p <span class="op">=</span> <span class="fl">1</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span>, L <span class="op">=</span> <span class="fl">2000</span><span class="op">)</span></span>
 <span><span class="co">#&gt;          [,1]     [,2]     [,3]     [,4]     [,5]     [,6]</span></span>
 <span><span class="co">#&gt; [1,] 0.000000 1.923555 2.545547 2.657816 3.272265 1.880376</span></span>
@@ -411,6 +405,40 @@ randomness in <code>Theta</code>) can be reduced:</p>
 <span><span class="co">#&gt; [4,] 2.595159 2.385139 1.836174 0.000000 2.297967 1.839276</span></span>
 <span><span class="co">#&gt; [5,] 3.173325 2.382914 2.851059 2.297967 0.000000 2.583492</span></span>
 <span><span class="co">#&gt; [6,] 1.811032 1.921390 1.880159 1.839276 2.583492 0.000000</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="sliced-wasserstein-distances-between-affinely-transformed-distributions">Sliced Wasserstein distances between affinely transformed
+distributions<a class="anchor" aria-label="anchor" href="#sliced-wasserstein-distances-between-affinely-transformed-distributions"></a>
+</h2>
+<p>Sliced Wasserstein distances are scale-sensitive: if you know the
+sliced Wasserstein distances between distributions of heights and
+weights expressed in feet and pounds, there’s no way to convert these to
+sliced Wasserstein distances between the same distributions, but with
+the variables expressed in metres and kilograms. Standardising the
+distributions in some way may therefore be a good idea.
+<strong>Scaling</strong> or <strong>whitening</strong> the distributions
+may therefore be a good idea.</p>
+<p>If the parameter <code>trafo</code> is specified, a common scaling or
+whitening transformation is applied to all distributions. To this end, a
+pooled covariance matrix for the <code>distributions</code> (save for
+those indexed by <code>test_idx</code>) is constructed. If
+<code>equal_weighting == TRUE</code> (default), this pooled covariance
+matrix is the average of the covariance matrices of the individual
+distributions; otherwise, all matrices in <code>distributions</code> are
+concatenated, and the covariance matrix of this combined distribution is
+used.</p>
+<p>If <code>trafo == "scale"</code>, this pooled covariance matrix is
+used to construct a scaling matrix that is used to transform each
+distribution.</p>
+<p>If
+<code>trafo %in% c("whiten", "Cholesky", "ZCA", "ZCA-cor", "PCA", "PCA-cor")</code>,
+the pooled covariance matrix is used to construct a whitening matrix
+using the method specified. For sliced Wasserstein distances, the
+whitening method itself doesn’t matter; when <code>"whiten"</code> is
+specified, <code>"Cholesky"</code> whitening is used.</p>
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">sw_scaled</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sliced_wasserstein.html">sliced_wasserstein</a></span><span class="op">(</span><span class="va">distributions</span>, p <span class="op">=</span> <span class="fl">2</span>, trafo <span class="op">=</span> <span class="st">"scale"</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="va">sw_whiten</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sliced_wasserstein.html">sliced_wasserstein</a></span><span class="op">(</span><span class="va">distributions</span>, p <span class="op">=</span> <span class="fl">2</span>, trafo <span class="op">=</span> <span class="st">"whiten"</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>
