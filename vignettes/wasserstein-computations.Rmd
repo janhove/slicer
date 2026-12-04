@@ -202,7 +202,8 @@ The squared 2-Wasserstein distances between the projections onto each
 row of `Theta` can now be computed as follows:
 
 ```{r}
-all_dists <- compute_all_distances(distributions, Theta, verbose = FALSE)
+all_dists <- compute_all_distances(distributions, 
+                                   thetas = Theta, verbose = FALSE)
 ```
 
 The object `all_dists` is a list with 9 elements (the number of projection directions),
@@ -236,7 +237,9 @@ By default, squared sliced Wasserstein
 distances of order $p = 2$ are output:
 
 ```{r}
-sw_dists <- compute_all_distances(distributions, Theta, average = TRUE,
+sw_dists <- compute_all_distances(distributions, 
+                                  thetas = Theta, 
+                                  average = TRUE,
                                   verbose = FALSE)
 sw_dists
 ```
@@ -245,7 +248,8 @@ Of course, sliced Wasserstein distances of other orders can be computed.
 This outputs the sliced Wasserstein distances of order $p = 1$:
 
 ```{r}
-sw_dists_1 <- compute_all_distances(distributions, Theta, p = 1, 
+sw_dists_1 <- compute_all_distances(distributions, 
+                                    thetas = Theta, p = 1, 
                                     average = TRUE, verbose = FALSE)
 sw_dists_1
 ```
@@ -257,19 +261,47 @@ The function `sliced_wasserstein()` is a convenient wrapper around
 sliced_wasserstein(distributions, p = 1, verbose = FALSE)
 ```
 
-The results don't match those in `sw_dists_1` exactly because a different
-set of `Theta` vectors was used; if we feed the same `Theta` to
-`sliced_wasserstein()`, the differences disappear:
-
-```{r}
-sliced_wasserstein(distributions, p = 1, verbose = FALSE, thetas = Theta)
-```
-
-By increasing `L`, the Monte Carlo error (due to the randomness in `Theta`)
+The results don't match those in `sw_dists_1` exactly 
+because `sliced_wasserstein()` generates a new set
+of $\theta_1, \dots, \theta_L$ projection vectors.
+By increasing `L`, the Monte Carlo error 
+(due to the randomness in these projection vectors)
 can be reduced:
 
 ```{r}
 sliced_wasserstein(distributions, p = 1, verbose = FALSE, L = 2000)
 sliced_wasserstein(distributions, p = 1, verbose = FALSE, L = 2000)
+```
+
+## Sliced Wasserstein distances between affinely transformed distributions
+Sliced Wasserstein distances are scale-sensitive: if you know the
+sliced Wasserstein distances between distributions of heights and
+weights expressed in feet and pounds, there's no way to convert
+these to sliced Wasserstein distances between the same distributions,
+but with the variables expressed in metres and kilograms.
+Standardising the distributions in some way may therefore be a good idea.
+**Scaling** or **whitening** the distributions may therefore be a good idea.
+
+If the parameter `trafo` is specified, a common scaling or
+whitening transformation is applied to all distributions.
+To this end, a pooled covariance matrix for the `distributions` (save for those
+indexed by `test_idx`) is constructed. If `equal_weighting == TRUE` (default),
+this pooled covariance matrix is the average of the covariance matrices
+of the individual distributions; otherwise, all matrices in `distributions`
+are concatenated, and the covariance matrix of this combined distribution
+is used.
+
+If `trafo == "scale"`, this pooled covariance matrix is used to construct
+a scaling matrix that is used to transform each distribution.
+
+If `trafo %in% c("whiten", "Cholesky", "ZCA", "ZCA-cor", "PCA", "PCA-cor")`,
+the pooled covariance matrix is used to construct a whitening matrix using
+the method specified.
+For sliced Wasserstein distances, the whitening method itself doesn't matter;
+when `"whiten"` is specified, `"Cholesky"` whitening is used.
+
+```{r}
+sw_scaled <- sliced_wasserstein(distributions, p = 2, trafo = "scale", verbose = FALSE)
+sw_whiten <- sliced_wasserstein(distributions, p = 2, trafo = "whiten", verbose = FALSE)
 ```
 

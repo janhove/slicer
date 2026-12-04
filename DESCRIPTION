@@ -19,7 +19,8 @@ Imports:
     parallel,
     Rcpp,
     stats,
-    utils
+    utils,
+    whitening
 Suggests: 
     knitr,
     rmarkdown,

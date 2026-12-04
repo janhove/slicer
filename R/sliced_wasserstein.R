@@ -5,18 +5,54 @@
 #' represented as matrices using Monte Carlo simulation. This is a wrapper
 #' around `compute_all_distances()`.
 #'
-#' Optionally, a matrix `thetas` can be supplied. Each row of `thetas` will
-#' be interpreted as a projection direction. These rows do not have to be
-#' unit vectors, allowing users to transform the projection directions
-#' rather than the matrices.
+#' @section Transformations:
 #'
+#' Sliced Wasserstein distances are scale-sensitive: if you know the
+#' sliced Wasserstein distances between distributions of heights and
+#' weights expressed in feet and pounds, there's no way to convert
+#' these to sliced Wasserstein distances between the same distributions,
+#' but with the variables expressed in metres and kilograms.
+#' Standardising the distributions in some way may therefore be a good idea.
+#' **Scaling** or **whitening** the distributions may therefore be a good idea.
+#'
+#' If the parameter `trafo` is specified, a common scaling or
+#' whitening transformation is applied to all distributions.
+#' To this end, a pooled covariance matrix for the `distributions` (save for those
+#' indexed by `test_idx`) is constructed. If `equal_weighting == TRUE` (default),
+#' this pooled covariance matrix is the average of the covariance matrices
+#' of the individual distributions; otherwise, all matrices in `distributions`
+#' are concatenated, and the covariance matrix of this combined distribution
+#' is used.
+#'
+#' If `trafo == "scale"`, this pooled covariance matrix is used to construct
+#' a scaling matrix that is used to transform each distribution.
+#'
+#' If `trafo %in% c("whiten", "Cholesky", "ZCA", "ZCA-cor", "PCA", "PCA-cor")`,
+#' the pooled covariance matrix is used to construct a whitening matrix using
+#' the method specified.
+#' For sliced Wasserstein distances, the whitening method itself doesn't matter;
+#' when `"whiten"` is specified, `"Cholesky"` whitening is used.
+#'
+#' Under the hood, it is not the distributions that are transformed
+#' but rather the projection directions. In typical use cases, this is
+#' a bit more efficient.
 #'
 #' @param distributions List of matrices representing empirical distributions.
 #' @param p Order of sliced Wasserstein distance. Defaults to 2.
-#' @param thetas Optionally, a matrix, each row of which represents
-#'    a projection direction.
-#' @param L If no `thetas` are provided, `L` random projection directions are
-#'    generated. Defaults to 50.
+#' @param A Optionally, an invertible matrix specifying a linear transformation
+#'    to be applied to all input distributions.
+#' @param trafo Transformation to be applied to all distributions.
+#'    Defaults to `"none"`. Ignored if `A` is supplied. See details.
+#' @param test_idx Optionally, a vector of indices. If supplied, skip the
+#'    distance computations between distribution pairs whose indices both occur
+#'    in this vector. If a `trafo` is specified, these distributions aren't
+#'    used to estimate the scaling or whitening transformation to be used.
+#' @param equal_weighting Only relevant if `trafo` is specified.
+#'    If `TRUE` (default), the pooled covariance matrix is the mean of
+#'    covariance matrices of the individual distributions. If `FALSE`, the
+#'    matrices representing the distributions are concatenated
+#'    and the covariance matrix of this combined matrix is used.
+#' @param L Number of random projection directions. Defaults to 50.
 #' @param seed Optional random seed.
 #' @param verbose If `TRUE`, show progress.
 #'
@@ -24,33 +60,42 @@
 #' @export
 #'
 #' @examples
-#' M1 <- matrix(rnorm(50), ncol = 5)
+#' M1 <- matrix(rlnorm(50), ncol = 5)
 #' M2 <- matrix(rnorm(250), ncol = 5)
 #' M3 <- matrix(rcauchy(75), ncol = 5)
 #' sliced_wasserstein(list(M1, M2, M3), L = 20, verbose = FALSE)
-sliced_wasserstein <- function(distributions, p = 2, thetas = NULL, L = 50, seed = NULL,
-                               verbose = TRUE) {
-  if (length(distributions) < 2) stop("At least two input distributions are required.")
+#'
+#' sliced_wasserstein(list(M1, M2, M3), L = 20, verbose = FALSE, trafo = "whiten")
+sliced_wasserstein <- function(
+    distributions,
+    p = 2,
+    A = NULL,
+    trafo = c("none", "scale", "whiten", "Cholesky", "ZCA", "ZCA-cor", "PCA", "PCA-cor"),
+    test_idx = NULL,
+    equal_weighting = TRUE,
+    L = 50,
+    seed = NULL,
+    verbose = TRUE
+) {
+
+  trafo <- match.arg(trafo)
 
   d <- ncol(distributions[[1]])
-  for (distr in distributions) {
-    if (ncol(distr) != d) stop("All matrices should have the same number of columns.")
-  }
 
-  if (!is.null(thetas)) {
-    if (ncol(thetas) != d) {
-      stop("thetas should be a matrix with the same number of columns as the distributions.")
-    }
-    L <- nrow(thetas)
-  } else {
-    if (!is.null(seed)) {
-      set.seed(seed)
-    }
-    thetas <- generate_directions(L, d)
-  }
+  if (!is.null(seed)) set.seed(seed)
+  thetas <- generate_directions(L, d)
 
-  all_dist <- compute_all_distances(distributions, p = p, thetas = thetas,
-                                    verbose = verbose, average = TRUE)
+  all_dist <- compute_all_distances(
+    distributions,
+    p = p,
+    thetas = thetas,
+    trafo  = trafo,
+    equal_weighting = equal_weighting,
+    A = A,
+    verbose = verbose,
+    average = TRUE
+  )
+
   if (ncol(all_dist) == 2) {
     all_dist <- all_dist[1, 2]
   }
@@ -73,9 +118,43 @@ sliced_wasserstein <- function(distributions, p = 2, thetas = NULL, L = 50, seed
 #' When using `average = TRUE`, the distances are raised to the p-th power,
 #' averaged for each distribution pair, and then the p-th root is computed.
 #'
+#' @section Transformations:
+#'
+#' Sliced Wasserstein distances are scale-sensitive: if you know the
+#' sliced Wasserstein distances between distributions of heights and
+#' weights expressed in feet and pounds, there's no way to convert
+#' these to sliced Wasserstein distances between the same distributions,
+#' but with the variables expressed in metres and kilograms.
+#' Standardising the distributions in some way may therefore be a good idea.
+#' **Scaling** or **whitening** the distributions may therefore be a good idea.
+#'
+#' If the parameter `trafo` is specified, a common scaling or
+#' whitening transformation is applied to all distributions.
+#' To this end, a pooled covariance matrix for the `distributions` (save for those
+#' indexed by `test_idx`) is constructed. If `equal_weighting == TRUE` (default),
+#' this pooled covariance matrix is the average of the covariance matrices
+#' of the individual distributions; otherwise, all matrices in `distributions`
+#' are concatenated, and the covariance matrix of this combined distribution
+#' is used.
+#'
+#' If `trafo == "scale"`, this pooled covariance matrix is used to construct
+#' a scaling matrix that is used to transform each distribution.
+#'
+#' If `trafo %in% c("whiten", "Cholesky", "ZCA", "ZCA-cor", "PCA", "PCA-cor")`,
+#' the pooled covariance matrix is used to construct a whitening matrix using
+#' the method specified.
+#' For sliced Wasserstein distances, the whitening method itself doesn't matter;
+#' when `"whiten"` is specified, `"Cholesky"` whitening is used.
+#'
+#' Under the hood, it is not the distributions that are transformed
+#' but rather the projection directions. In typical use cases, this is
+#' a bit more efficient.
+#'
 #' @param distributions A list of matrices representing empirical distributions.
 #' @param thetas A matrix, each row of which represents a projection direction.
 #' @param A Optionally, a matrix used to transform each projection direction.
+#' @param trafo Transformation to be applied to all distributions.
+#'    Defaults to `"none"`. Ignored if `A` is supplied. See details.
 #' @param p Order of the Wasserstein distances. Defaults to 2.
 #' @param verbose If `TRUE`, show progress.
 #' @param average If `FALSE`, the distance matrix for each projection direction is output.
@@ -84,6 +163,11 @@ sliced_wasserstein <- function(distributions, p = 2, thetas = NULL, L = 50, seed
 #' @param test_idx Optionally, a vector of indices. If supplied, skip the
 #'    distance computations between distribution pairs whose indices both occur
 #'    in this vector.
+#' @param equal_weighting Only relevant if `trafo` is specified.
+#'    If `TRUE` (default), the pooled covariance matrix is the mean of
+#'    covariance matrices of the individual distributions. If `FALSE`, the
+#'    matrices representing the distributions are concatenated
+#'    and the covariance matrix of this combined matrix is used.
 #'
 #' @return If `keep_projections = TRUE`, a list of matrices containing
 #'  p-Wasserstein distances raised to the p-th power,
@@ -116,21 +200,53 @@ sliced_wasserstein <- function(distributions, p = 2, thetas = NULL, L = 50, seed
 #' shear_wass <- compute_all_distances(list(M1, M2, M3), diag(1, 5), A = A,
 #'   average = FALSE, verbose = FALSE)
 #' shear_wass[[3]]
+#'
+#' # Use Cholesky whitening
+#' cholesky_was <- compute_all_distances(list(M1, M2, M3), diag(1, 5),
+#'   trafo = "Cholesky")
 compute_all_distances <- function(
-    distributions, thetas = NULL, A = NULL, p = 2, verbose = TRUE,
-    average = FALSE, test_idx = NULL
+    distributions,
+    thetas = NULL,
+    A = NULL,
+    trafo = c("none", "scale", "whiten", "Cholesky", "ZCA", "ZCA-cor", "PCA", "PCA-cor"),
+    p = 2,
+    verbose = TRUE,
+    average = FALSE,
+    test_idx = NULL,
+    equal_weighting = TRUE
 ) {
-  if (is.null(thetas)) {
-    if (verbose) message("No projection directions (thetas) supplied. Assuming univariate distributions.")
-    thetas <- matrix(1, 1, 1)
-    average <- TRUE
+
+  trafo <- match.arg(trafo)
+  if (trafo == "whiten") trafo <- "Cholesky"
+  if (trafo == "none")   trafo <- NULL
+
+  N <- length(distributions)
+  if (N < 2) stop("At least two input distributions are required.")
+
+  d <- if (is.vector(distributions[[1]])) 1L else ncol(distributions[[1]])
+  for (distr in distributions) {
+
+    if (is.matrix(distr) && ncol(distr) != d) stop("All matrices should have the same number of columns.")
+    if (is.vector(distr) && d != 1L) stop("All matrices should have the same number of columns.")
   }
 
-  d <- ncol(thetas)
+  if (is.null(thetas)) {
+    if (verbose) message("No projection directions (thetas) supplied. Assuming univariate distributions.")
+    thetas <- matrix(1, nrow = 1, ncol = 1)
+  }
   L <- nrow(thetas)
-  N <- length(distributions)
+  if (L == 1L) average <- TRUE
+
+  if (!is.null(A) && ncol(A) != d) stop(sprintf("Matrix A doesn't have %d rows and columns.", d))
+
+  if (is.null(A) && !is.null(trafo)) {
+    if (verbose) message("Computing transformation matrix...")
+    A <- get_trafo(distributions[setdiff(seq_len(N), test_idx)], type = trafo,
+                   equal_weighting = equal_weighting)
+  }
 
   if (!is.null(A)) {
+    if (qr(A)$rank != d) stop("Transformation matrix not of full rank.")
     if (verbose) message("Transforming...")
     thetas <- thetas %*% A
   }

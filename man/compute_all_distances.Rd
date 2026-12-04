@@ -8,10 +8,12 @@ compute_all_distances(
   distributions,
   thetas = NULL,
   A = NULL,
+  trafo = c("none", "scale", "whiten", "Cholesky", "ZCA", "ZCA-cor", "PCA", "PCA-cor"),
   p = 2,
   verbose = TRUE,
   average = FALSE,
-  test_idx = NULL
+  test_idx = NULL,
+  equal_weighting = TRUE
 )
 }
 \arguments{
@@ -20,6 +22,9 @@ compute_all_distances(
 \item{thetas}{A matrix, each row of which represents a projection direction.}
 
 \item{A}{Optionally, a matrix used to transform each projection direction.}
+
+\item{trafo}{Transformation to be applied to all distributions.
+Defaults to \code{"none"}. Ignored if \code{A} is supplied. See details.}
 
 \item{p}{Order of the Wasserstein distances. Defaults to 2.}
 
@@ -32,6 +37,12 @@ See details below.}
 \item{test_idx}{Optionally, a vector of indices. If supplied, skip the
 distance computations between distribution pairs whose indices both occur
 in this vector.}
+
+\item{equal_weighting}{Only relevant if \code{trafo} is specified.
+If \code{TRUE} (default), the pooled covariance matrix is the mean of
+covariance matrices of the individual distributions. If \code{FALSE}, the
+matrices representing the distributions are concatenated
+and the covariance matrix of this combined matrix is used.}
 }
 \value{
 If \code{keep_projections = TRUE}, a list of matrices containing
@@ -55,6 +66,40 @@ sliced Wasserstein distances.
 
 When using \code{average = TRUE}, the distances are raised to the p-th power,
 averaged for each distribution pair, and then the p-th root is computed.
+}
+
+\section{Transformations}{
+
+
+Sliced Wasserstein distances are scale-sensitive: if you know the
+sliced Wasserstein distances between distributions of heights and
+weights expressed in feet and pounds, there's no way to convert
+these to sliced Wasserstein distances between the same distributions,
+but with the variables expressed in metres and kilograms.
+Standardising the distributions in some way may therefore be a good idea.
+\strong{Scaling} or \strong{whitening} the distributions may therefore be a good idea.
+
+If the parameter \code{trafo} is specified, a common scaling or
+whitening transformation is applied to all distributions.
+To this end, a pooled covariance matrix for the \code{distributions} (save for those
+indexed by \code{test_idx}) is constructed. If \code{equal_weighting == TRUE} (default),
+this pooled covariance matrix is the average of the covariance matrices
+of the individual distributions; otherwise, all matrices in \code{distributions}
+are concatenated, and the covariance matrix of this combined distribution
+is used.
+
+If \code{trafo == "scale"}, this pooled covariance matrix is used to construct
+a scaling matrix that is used to transform each distribution.
+
+If \code{trafo \%in\% c("whiten", "Cholesky", "ZCA", "ZCA-cor", "PCA", "PCA-cor")},
+the pooled covariance matrix is used to construct a whitening matrix using
+the method specified.
+For sliced Wasserstein distances, the whitening method itself doesn't matter;
+when \code{"whiten"} is specified, \code{"Cholesky"} whitening is used.
+
+Under the hood, it is not the distributions that are transformed
+but rather the projection directions. In typical use cases, this is
+a bit more efficient.
 }
 
 \examples{
@@ -81,4 +126,8 @@ A <- diag(c(4, 0.5, 3, 2, 1))
 shear_wass <- compute_all_distances(list(M1, M2, M3), diag(1, 5), A = A,
   average = FALSE, verbose = FALSE)
 shear_wass[[3]]
+
+# Use Cholesky whitening
+cholesky_was <- compute_all_distances(list(M1, M2, M3), diag(1, 5),
+  trafo = "Cholesky")
 }
