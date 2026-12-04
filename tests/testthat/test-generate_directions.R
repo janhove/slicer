@@ -1,6 +1,6 @@
 test_that("theta directions are on unit sphere", {
   L <- 15
-  d <- 7
+  d <- rpois(1, 4) + 2
   thetas <- generate_directions(L, d)
 
   expect_equal(
