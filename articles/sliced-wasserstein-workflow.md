@@ -341,13 +341,13 @@ str(sw1_fit)
 #> List of 9
 #>  $ kernels         : chr "rbf"
 #>  $ params          : logi NA
-#>  $ test_predictions: num [1:20] 0.697 0.251 0.137 0.522 0.56 ...
-#>  $ test_variance   : num [1:20, 1:20] 3.89e-03 -1.15e-04 -5.55e-06 2.74e-04 -1.87e-04 ...
-#>  $ RMSE            : num 0.0288
-#>  $ length_scale    : num 4.28
-#>  $ scaling_factor  : num 0.431
-#>  $ noise_variance  : num 1.64e-05
-#>  $ nll             : num -50.2
+#>  $ test_predictions: num [1:20] 0.696 0.251 0.137 0.522 0.56 ...
+#>  $ test_variance   : num [1:20, 1:20] 3.42e-03 -9.91e-05 -4.33e-06 2.38e-04 -1.63e-04 ...
+#>  $ RMSE            : num 0.029
+#>  $ length_scale    : num 2.89
+#>  $ scaling_factor  : num 0.173
+#>  $ noise_variance  : num 2.09e-07
+#>  $ nll             : num -50.6
 ```
 
 Alternatively, use `sqrt(sw1_dist)` and set `squared = FALSE` (default).
