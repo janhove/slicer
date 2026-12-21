@@ -115,7 +115,7 @@ find_hyperparameters <- function(
       jacobian[[ell]] <- 0.5 * sum(MDK)
       # todo: Handle squaring / not squaring better to save costs
       if (!squared) jacobian[[L + ell]] <- 0.5 * sum(MDK * D[[ell]]^2) / ls_vec[[ell]]^2
-      if (squared)  jacobian[[L + ell]] <- 0.5 * sum(MDK * D[[ell]]^2) / ls_vec[[ell]]^2
+      if (squared)  jacobian[[L + ell]] <- 0.5 * sum(MDK * D[[ell]]) / ls_vec[[ell]]^2
     }
     jacobian[[2*L + 1]] <- 0.5 * lambda2 * sum(diag(M))
 
